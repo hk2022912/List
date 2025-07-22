@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useNavigation } from '@react-navigation/native';
@@ -19,7 +20,7 @@ export default function SoilLog() {
   };
 
   useEffect(() => {
-    ws.current = new WebSocket('ws://192.168.1.5:8000/ws/soil/'); // Change IP as needed
+    ws.current = new WebSocket('ws://192.168.1.2:8000/ws/soil/');
 
     ws.current.onopen = () => console.log('✅ SoilLog WebSocket connected');
 
@@ -48,7 +49,7 @@ export default function SoilLog() {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       {/* Back Button */}
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
         <Ionicons name="arrow-back" size={24} color="#4A6B3E" />
@@ -82,9 +83,36 @@ export default function SoilLog() {
           <Text style={styles.previewTitle}>📡 Latest Real-Time Data</Text>
           <Text style={styles.previewText}>🌡 Temp: {latestData.temperature}°C</Text>
           <Text style={styles.previewText}>🧪 pH: {latestData.ph}</Text>
-          <Text style={styles.previewText}>🌱 N: {latestData.nitrogen} | 🧬 P: {latestData.phosphorus} | ⚡ K: {latestData.potassium}</Text>
+          <Text style={styles.previewText}>
+            🌱 N: {latestData.nitrogen} | 🧬 P: {latestData.phosphorus} | ⚡ K: {latestData.potassium}
+          </Text>
         </View>
       )}
+
+      {/* Ideal Ranges Info */}
+      <View style={styles.infoCard}>
+        <Text style={styles.previewTitle}>Ideal Ranges</Text>
+
+        <Text style={styles.rangeLabel}>🌡 Temperature (°C)</Text>
+        <Text style={styles.rangeText}>• Ideal: 18°C - 30°C</Text>
+        <Text style={styles.rangeText}>• Too Low: &lt; 15°C | Too High: &gt; 35°C</Text>
+
+        <Text style={styles.rangeLabel}>🧪 pH Level</Text>
+        <Text style={styles.rangeText}>• Ideal: 6.0 - 7.0</Text>
+        <Text style={styles.rangeText}>• Acidic: &lt; 5.5 | Alkaline: &gt; 7.5</Text>
+
+        <Text style={styles.rangeLabel}>🌱 Nitrogen (N)</Text>
+        <Text style={styles.rangeText}>• Ideal: 20 - 50 ppm</Text>
+        <Text style={styles.rangeText}>• Low: &lt; 15 ppm | Excess: &gt; 60 ppm</Text>
+
+        <Text style={styles.rangeLabel}>🧬 Phosphorus (P)</Text>
+        <Text style={styles.rangeText}>• Ideal: 15 - 40 ppm</Text>
+        <Text style={styles.rangeText}>• Low: &lt; 10 ppm | Excess: &gt; 50 ppm</Text>
+
+        <Text style={styles.rangeLabel}>⚡ Potassium (K)</Text>
+        <Text style={styles.rangeText}>• Ideal: 100 - 250 ppm</Text>
+        <Text style={styles.rangeText}>• Low: &lt; 80 ppm | Excess: &gt; 300 ppm</Text>
+      </View>
 
       {/* Info Box */}
       <View style={styles.legendContainer}>
@@ -93,7 +121,7 @@ export default function SoilLog() {
           Tap on any date to view the complete summary and chart for that day.
         </Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -101,7 +129,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F1FBEA',
-    paddingTop: 5,
   },
   backBtn: {
     position: 'absolute',
@@ -119,8 +146,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#CDEAC0',
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    marginBottom: 5,
-  
+    marginBottom: 10,
   },
   headerText: {
     fontSize: 24,
@@ -134,17 +160,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     elevation: 5,
     padding: 10,
+    marginBottom: 15,
   },
   calendar: {
     borderRadius: 12,
   },
   previewCard: {
-    marginTop: 20,
     marginHorizontal: 20,
     backgroundColor: '#ffffff',
     borderRadius: 10,
     padding: 14,
     elevation: 3,
+    marginBottom: 20,
   },
   previewTitle: {
     fontSize: 16,
@@ -157,11 +184,31 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 3,
   },
+  infoCard: {
+    marginHorizontal: 20,
+    backgroundColor: '#ffffff',
+    borderRadius: 10,
+    padding: 14,
+    elevation: 3,
+    marginBottom: 20,
+  },
+  rangeLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    marginTop: 10,
+    color: '#4A6B3E',
+  },
+  rangeText: {
+    fontSize: 13,
+    color: '#444',
+    marginLeft: 10,
+    marginBottom: 2,
+  },
   legendContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 20,
-    marginTop: 25,
+    marginBottom: 30,
     padding: 10,
     backgroundColor: '#E8F5E9',
     borderRadius: 10,

@@ -17,7 +17,6 @@ const DailySummary = () => {
   const [soilData, setSoilData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // 📌 Simulated saved data (can be expanded for more dates)
   const mockSummaryDataByDate = {
     '2025-01-01': {
       temperature: 29.2,
@@ -33,7 +32,6 @@ const DailySummary = () => {
       phosphorus: 12,
       potassium: 270,
     },
-    // Default/fallback
     default: {
       temperature: 30,
       ph: 6.5,
@@ -49,10 +47,25 @@ const DailySummary = () => {
       const data = mockSummaryDataByDate[selectedDate] || mockSummaryDataByDate.default;
       setSoilData(data);
       setLoading(false);
+
+      // ✅ Send to backend
+      fetch('http://192.168.1.2:8000/api/store-daily-summary/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: selectedDate, ...data }),
+      }).catch(err => console.error("Daily Summary Error", err));
     }, 1000);
   }, [selectedDate]);
 
   const generateSummary = (data) => {
+    const maxValues = {
+      temperature: 50,
+      ph: 14,
+      nitrogen: 100,
+      phosphorus: 100,
+      potassium: 300,
+    };
+
     return [
       {
         label: '🌡 Temperature',
@@ -61,11 +74,13 @@ const DailySummary = () => {
             ? 'Out of optimal range ❗'
             : 'Within healthy range ✅',
         color: data.temperature < 18 || data.temperature > 30 ? '#F8D7DA' : '#D4EDDA',
+        percentage: `${Math.round((data.temperature / maxValues.temperature) * 100)}%`,
       },
       {
         label: '🧪 pH Level',
         status: data.ph < 6 || data.ph > 7.5 ? 'Imbalance ❗' : 'Healthy ✅',
         color: data.ph < 6 || data.ph > 7.5 ? '#FFF3CD' : '#D4EDDA',
+        percentage: `${Math.round((data.ph / maxValues.ph) * 100)}%`,
       },
       {
         label: '🌱 Nitrogen',
@@ -74,6 +89,7 @@ const DailySummary = () => {
             ? 'Needs adjustment ❗'
             : 'Ideal ✅',
         color: data.nitrogen < 20 || data.nitrogen > 50 ? '#F8D7DA' : '#D4EDDA',
+        percentage: `${Math.round((data.nitrogen / maxValues.nitrogen) * 100)}%`,
       },
       {
         label: '🧬 Phosphorus',
@@ -82,6 +98,7 @@ const DailySummary = () => {
             ? 'Not balanced ❗'
             : 'Good ✅',
         color: data.phosphorus < 15 || data.phosphorus > 30 ? '#FFF3CD' : '#D4EDDA',
+        percentage: `${Math.round((data.phosphorus / maxValues.phosphorus) * 100)}%`,
       },
       {
         label: '⚡ Potassium',
@@ -90,38 +107,39 @@ const DailySummary = () => {
             ? 'Outside optimal range ❗'
             : 'Fine ✅',
         color: data.potassium < 100 || data.potassium > 250 ? '#F8D7DA' : '#D4EDDA',
+        percentage: `${Math.round((data.potassium / maxValues.potassium) * 100)}%`,
       },
     ];
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* 🔙 Back Button */}
       <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
         <Ionicons name="arrow-back" size={24} color="#4A6B3E" />
       </TouchableOpacity>
 
-      {/* 📅 Date Title */}
       <Text style={styles.dateTitle}>
         <Ionicons name="calendar-outline" size={20} /> {selectedDate}
       </Text>
 
-      {/* ⏳ Loading */}
       {loading || !soilData ? (
         <ActivityIndicator size="large" color="#4A6B3E" style={{ marginTop: 50 }} />
       ) : (
         <>
-          {/* 📊 Chart */}
           <View style={styles.chartCard}>
             <ChartWebView sensorData={soilData} />
           </View>
 
-          {/* 🧾 Summary List */}
           <Text style={styles.sectionTitle}>📊 Soil Health Summary</Text>
           {generateSummary(soilData).map((item, index) => (
             <View key={index} style={[styles.summaryBox, { backgroundColor: item.color }]}>
-              <Text style={styles.summaryLabel}>{item.label}</Text>
-              <Text style={styles.summaryStatus}>{item.status}</Text>
+              <View style={styles.summaryContent}>
+                <View>
+                  <Text style={styles.summaryLabel}>{item.label}</Text>
+                  <Text style={styles.summaryStatus}>{item.status}</Text>
+                </View>
+                <Text style={styles.percentage}>{item.percentage}</Text>
+              </View>
             </View>
           ))}
         </>
@@ -177,6 +195,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     elevation: 2,
   },
+  summaryContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   summaryLabel: {
     fontSize: 16,
     fontWeight: '600',
@@ -185,5 +208,10 @@ const styles = StyleSheet.create({
   summaryStatus: {
     fontSize: 14,
     color: '#555',
+  },
+  percentage: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#444',
   },
 });

@@ -33,7 +33,7 @@ export default function Login({ navigation }) {
     }
 
     try {
-      const response = await fetch('http://192.168.1.5:8000/api/login/', {
+      const response = await fetch('http://192.168.1.2:8000/api/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

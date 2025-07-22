@@ -35,7 +35,7 @@ const Home = ({ route, navigation }) => {
   const ws = useRef(null);
 
   useEffect(() => {
-    ws.current = new WebSocket('ws://192.168.1.5:8000/ws/soil/');
+    ws.current = new WebSocket('ws://192.168.1.2:8000/ws/soil/');
 
     ws.current.onopen = () => console.log('🌐 WebSocket connected');
 
@@ -65,6 +65,16 @@ const Home = ({ route, navigation }) => {
     return () => ws.current?.close();
   }, []);
 
+  useEffect(() => {
+    if (soilData) {
+      fetch('http://192.168.1.2:8000/api/store-reading/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(soilData),
+      }).catch(err => console.error("Sensor Store Error", err));
+    }
+  }, [soilData]);
+
   const rotateInterpolate = spinAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
@@ -83,7 +93,6 @@ const Home = ({ route, navigation }) => {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <Image source={require('../../images/logo.png')} style={styles.logo} resizeMode="contain" />
         <Text style={styles.title}>Chart</Text>
@@ -92,10 +101,8 @@ const Home = ({ route, navigation }) => {
         </TouchableOpacity>
       </View>
 
-      {/* Chart */}
       <ChartWebView sensorData={soilData} />
 
-      {/* Title with Summary Status Button */}
       <View style={styles.statusHeader}>
         <Text style={styles.liveTitle}>Soil Health Status</Text>
         <TouchableOpacity onPress={() => navigation.navigate('SoilLog')} style={styles.summaryButton}>
@@ -103,7 +110,6 @@ const Home = ({ route, navigation }) => {
         </TouchableOpacity>
       </View>
 
-      {/* Sensor Readings */}
       {soilData ? (
         <View style={styles.readingsContainer}>
           {renderDataBox('Temperature', soilData.temperature, '°C', 'temperature', '🌡', () => alert('Temperature details'))}
@@ -116,7 +122,6 @@ const Home = ({ route, navigation }) => {
         <Text style={styles.waitingText}>Waiting for live data...</Text>
       )}
 
-      {/* Bottom Menu */}
       <View style={styles.menuContainer}>
         <TouchableOpacity style={styles.menuButton}>
           <Ionicons name="home-outline" size={22} color="#999" />
