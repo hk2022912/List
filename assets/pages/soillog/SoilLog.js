@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Image,
 } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useNavigation } from '@react-navigation/native';
@@ -20,9 +21,9 @@ export default function SoilLog() {
   };
 
   useEffect(() => {
-    ws.current = new WebSocket('ws://192.168.1.2:8000/ws/soil/');
+    ws.current = new WebSocket('ws://10.0.0.33:8000/ws/soil/');
 
-    ws.current.onopen = () => console.log('✅ SoilLog WebSocket connected');
+    ws.current.onopen = () => console.log('SoilLog WebSocket connected');
 
     ws.current.onmessage = (event) => {
       try {
@@ -40,7 +41,7 @@ export default function SoilLog() {
     };
 
     ws.current.onclose = () => {
-      console.log('🔌 SoilLog WebSocket closed');
+      console.log('SoilLog WebSocket closed');
     };
 
     return () => {
@@ -50,14 +51,17 @@ export default function SoilLog() {
 
   return (
     <ScrollView style={styles.container}>
-      {/* Back Button */}
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-        <Ionicons name="arrow-back" size={24} color="#4A6B3E" />
-      </TouchableOpacity>
-
-      {/* Header */}
-      <View style={styles.headerContainer}>
-        <Text style={styles.headerText}>🌿 Soil Log Calendar</Text>
+      {/* Header (CropGuide style) */}
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={20} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.headerText}>Soil Log Calendar</Text>
+        <Image
+          source={require('../../images/logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
       </View>
 
       {/* Calendar */}
@@ -80,39 +84,14 @@ export default function SoilLog() {
       {/* Real-Time Data Preview */}
       {latestData && (
         <View style={styles.previewCard}>
-          <Text style={styles.previewTitle}>📡 Latest Real-Time Data</Text>
-          <Text style={styles.previewText}>🌡 Temp: {latestData.temperature}°C</Text>
-          <Text style={styles.previewText}>🧪 pH: {latestData.ph}</Text>
+          <Text style={styles.previewTitle}>Latest Real-Time Data</Text>
+          <Text style={styles.previewText}>Temp: {latestData.temperature}°C</Text>
+          <Text style={styles.previewText}>pH: {latestData.ph}</Text>
           <Text style={styles.previewText}>
-            🌱 N: {latestData.nitrogen} | 🧬 P: {latestData.phosphorus} | ⚡ K: {latestData.potassium}
+            N: {latestData.nitrogen} | P: {latestData.phosphorus} | K: {latestData.potassium}
           </Text>
         </View>
       )}
-
-      {/* Ideal Ranges Info */}
-      <View style={styles.infoCard}>
-        <Text style={styles.previewTitle}>Ideal Ranges</Text>
-
-        <Text style={styles.rangeLabel}>🌡 Temperature (°C)</Text>
-        <Text style={styles.rangeText}>• Ideal: 18°C - 30°C</Text>
-        <Text style={styles.rangeText}>• Too Low: &lt; 15°C | Too High: &gt; 35°C</Text>
-
-        <Text style={styles.rangeLabel}>🧪 pH Level</Text>
-        <Text style={styles.rangeText}>• Ideal: 6.0 - 7.0</Text>
-        <Text style={styles.rangeText}>• Acidic: &lt; 5.5 | Alkaline: &gt; 7.5</Text>
-
-        <Text style={styles.rangeLabel}>🌱 Nitrogen (N)</Text>
-        <Text style={styles.rangeText}>• Ideal: 20 - 50 ppm</Text>
-        <Text style={styles.rangeText}>• Low: &lt; 15 ppm | Excess: &gt; 60 ppm</Text>
-
-        <Text style={styles.rangeLabel}>🧬 Phosphorus (P)</Text>
-        <Text style={styles.rangeText}>• Ideal: 15 - 40 ppm</Text>
-        <Text style={styles.rangeText}>• Low: &lt; 10 ppm | Excess: &gt; 50 ppm</Text>
-
-        <Text style={styles.rangeLabel}>⚡ Potassium (K)</Text>
-        <Text style={styles.rangeText}>• Ideal: 100 - 250 ppm</Text>
-        <Text style={styles.rangeText}>• Low: &lt; 80 ppm | Excess: &gt; 300 ppm</Text>
-      </View>
 
       {/* Info Box */}
       <View style={styles.legendContainer}>
@@ -128,39 +107,44 @@ export default function SoilLog() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1FBEA',
+    backgroundColor: '#E6F9D5',
   },
-  backBtn: {
-    position: 'absolute',
-    top: 30,
-    left: 20,
-    zIndex: 10,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 6,
-    elevation: 3,
-  },
-  headerContainer: {
-    paddingVertical: 20,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    backgroundColor: '#CDEAC0',
+    paddingTop: 30, // Increased top padding for header
+    paddingBottom: 20, // Added bottom padding for header
+    justifyContent: 'space-between',
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    marginBottom: 10,
+    marginBottom: 15, // Increased bottom margin for more space after header
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#4A6B3E',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#355E3B',
-    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#4A6B3E',
+  },
+  logo: {
+    width: 32,
+    height: 32,
   },
   calendarCard: {
     marginHorizontal: 20,
     borderRadius: 12,
     backgroundColor: '#ffffff',
-    elevation: 5,
-    padding: 10,
-    marginBottom: 15,
+    elevation: 10,
+    padding: 5, // Slightly increased padding for better internal spacing
+    marginTop: 2, // Added top margin for spacing from header
+    marginBottom: 20, // Increased bottom margin for more space after calendar
   },
   calendar: {
     borderRadius: 12,
@@ -169,47 +153,29 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     backgroundColor: '#ffffff',
     borderRadius: 10,
-    padding: 14,
-    elevation: 3,
-    marginBottom: 20,
+    padding: 16, // Slightly increased padding for better internal spacing
+    elevation: 10,
+    marginTop: 5, // Added top margin for spacing from calendar
+    marginBottom: 20, // Increased bottom margin for more space after preview
   },
   previewTitle: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 6,
+    marginBottom: 8, // Increased bottom margin for title spacing
     color: '#4A6B3E',
   },
   previewText: {
     fontSize: 14,
     color: '#333',
-    marginBottom: 3,
-  },
-  infoCard: {
-    marginHorizontal: 20,
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    padding: 14,
-    elevation: 3,
-    marginBottom: 20,
-  },
-  rangeLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 10,
-    color: '#4A6B3E',
-  },
-  rangeText: {
-    fontSize: 13,
-    color: '#444',
-    marginLeft: 10,
-    marginBottom: 2,
+    marginBottom: 5, // Increased bottom margin for text spacing
   },
   legendContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginHorizontal: 20,
-    marginBottom: 30,
-    padding: 10,
+    marginTop: 10, // Added top margin for spacing from preview
+    marginBottom: 40, // Increased bottom margin for more space at the bottom
+    padding: 12, // Slightly increased padding for better internal spacing
     backgroundColor: '#E8F5E9',
     borderRadius: 10,
   },

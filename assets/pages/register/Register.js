@@ -41,7 +41,7 @@ export default function SignupScreen({ navigation }) {
     }
 
     try {
-      const response = await fetch('http://192.168.1.2:8000/api/register/', {
+      const response = await fetch('http://10.0.0.33:8000/api/register/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   header: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 70,
+    paddingTop: 60,
     justifyContent: 'flex-start',
   },
   backButton: {
@@ -248,14 +248,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#4A6B3E',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 60,
+    marginBottom: 30,
   },
   headerText: {
     fontSize: 30,
     fontWeight: '700',
     color: '#4A6B4A',
     lineHeight: 40,
-    marginTop: 4,
+    marginBottom: 20,
   },
   formContainer: {
     backgroundColor: '#4A6B3E',
