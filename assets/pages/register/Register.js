@@ -41,7 +41,7 @@ export default function SignupScreen({ navigation }) {
     }
 
     try {
-      const response = await fetch('http://10.0.0.33:8000/api/register/', {
+      const response = await fetch('http://10.0.0.40:8000/api/register/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

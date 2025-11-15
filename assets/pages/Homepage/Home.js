@@ -49,7 +49,7 @@ const Home = ({ route, navigation }) => {
 
   // ── WebSocket Connection ────────────────────
   useEffect(() => {
-    ws.current = new WebSocket('ws://10.0.0.33:8000/ws/soil/');
+    ws.current = new WebSocket('ws://10.0.0.40:8000/ws/soil/');
 
     ws.current.onopen = () => console.log('WebSocket connected');
     ws.current.onmessage = (e) => {
@@ -78,7 +78,7 @@ const Home = ({ route, navigation }) => {
   // ── Store sensor readings to API ────────────
   useEffect(() => {
     if (soilData) {
-      fetch('http://10.0.0.33:8000/api/store-reading/', {
+      fetch('http://10.0.0.40:8000/api/store-reading/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(soilData),

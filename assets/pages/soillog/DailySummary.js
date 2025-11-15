@@ -49,7 +49,7 @@ const DailySummary = () => {
       setSoilData(data);
       setLoading(false);
 
-      fetch('http://10.0.0.33:8000/api/store-daily-summary/', {
+      fetch('http://10.0.0.40:8000/api/store-daily-summary/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ date: selectedDate, ...data }),

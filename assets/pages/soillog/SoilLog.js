@@ -21,7 +21,7 @@ export default function SoilLog() {
   };
 
   useEffect(() => {
-    ws.current = new WebSocket('ws://10.0.0.33:8000/ws/soil/');
+    ws.current = new WebSocket('ws://10.0.0.40:8000/ws/soil/');
 
     ws.current.onopen = () => console.log('SoilLog WebSocket connected');
 

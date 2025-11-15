@@ -11,169 +11,181 @@ import {
   ScrollView,
   Animated,
   Modal,
+  Linking,
 } from "react-native"
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons"
 import { useNavigation } from "@react-navigation/native"
 
-// Updated Translation data with MaterialCommunityIcons
 const TRANSLATIONS = {
   en: {
     headerTitle: "Crop Rotation Planning",
     progressTitle: "Your Progress",
     complete: "Complete",
     nextUp: "Next Up:",
-    tapToContinue: "Tap to continue →",
+    tapToContinue: "Tap to continue",
     steps: [
-      { title: "Why Crop Rotation Is Important", icon: "sprout" },
-      { title: "What Crop Rotation Does", icon: "rotate-3d-variant" },
-      { title: "How to Make a Rotation Plan", icon: "clipboard-text-outline" },
-      { title: "Plan for Many Seasons", icon: "calendar" },
-      { title: "Check and Change as Needed", icon: "chart-line" },
+      { title: "Understand Why Rotation Matters", icon: "sprout" },
+      { title: "Soil Health and Microbial Activity", icon: "leaf" },
+      { title: "Design Your Rotation Plan", icon: "clipboard-text-outline" },
+      { title: "Plan Over Multiple Seasons", icon: "calendar" },
+      { title: "Monitor, Adjust, and Measure", icon: "chart-line" },
       { title: "Beginner’s Action Steps", icon: "checkbox-marked-circle-outline" },
     ],
     cropGroups: {
       legumes: {
         name: "Legumes",
         role: "Add nitrogen to the soil",
-        examples: ["Peas", "Beans", "Peanuts"],
-        description:
-          "These crops fix nitrogen from the air and add it to the soil, naturally fertilizing your garden for the next crops.",
+        examples: ["Kadyos", "Patani", "Peanuts"],
+        description: "These crops fix nitrogen from the air and add it to the soil, naturally fertilizing your garden for the next crops.",
         benefits: ["Add nitrogen to the soil", "Improve soil structure", "Work well in rainy weather"],
       },
       leafy: {
         name: "Leafy Greens",
-        role: "Use a lot of nitrogen",
-        examples: ["Cabbage", "Lettuce", "Spinach"],
+        role: "Use large amounts of nitrogen",
+        examples: ["Kangkong", "Kalamunggay"],
         description: "Fast-growing crops that consume the nitrogen-rich soil nutrients that legumes have provided.",
         benefits: ["Quick harvest cycles", "High nutritional value", "Use nitrogen efficiently"],
       },
       fruiting: {
         name: "Fruiting Crops",
-        role: "Need phosphorus and potassium",
-        examples: ["Tomato", "Pepper", "Eggplant"],
-        description:
-          "Heavy feeders that require balanced nutrients, especially phosphorus and potassium for fruit development.",
+        role: "Require nutrient-rich soil for higher yield",
+        examples: ["Tomato", "Squash"],
+        description: "Heavy feeders that require balanced nutrients, especially phosphorus and potassium for fruit development.",
         benefits: ["High yield potential", "Long harvest season", "Valuable market crops"],
       },
       root: {
         name: "Root Crops",
-        role: "Use some nutrients",
-        examples: ["Onion", "Carrot", "Radish"],
+        role: "Use deeper nutrients and loosen soil",
+        examples: ["Camote", "Cassava", "Carrot"],
         description: "These crops use moderate nutrients and help break up compacted soil with their root systems.",
         benefits: ["Break up compacted soil", "Use nutrients efficiently", "Store well after harvest"],
       },
       cover: {
-        name: "Cover/Fallow",
-        role: "Rest the soil and add nutrients",
-        examples: ["Rye", "Mungbean", "None"],
+        name: "Cover Crops / Fallow",
+        role: "Rest and replenish the soil",
+        examples: ["Monggo", "Wheat", "none"],
         description: "Cover crops or fallow periods that allow soil to rest and regenerate nutrients naturally.",
         benefits: ["Rest the soil", "Add organic matter", "Prevent soil erosion"],
       },
     },
     stepContent: {
       whyImportant: {
-        title: "Why Crop Rotation Is Important",
-        subtitle: "Why Change Crops Each Season?",
+        title: "Understand Why Rotation Matters",
+        subtitle: "Why Rotate Crops?",
         description:
-          "Long-term tests show that even simple crop changes—like planting sweet potato or beans before wheat or corn—can bring big benefits:",
+          "Crop rotation is a key practice that enhances soil fertility, improves yields, and promotes sustainable farming. Long-term field trials have proven that rotating crops—such as planting sweet potato or legumes (like peanut or soybean) before wheat or maize—offers multiple benefits. Studies have shown that crop rotation can increase yields by up to 38%, raise farmer income by 20%, enhance soil carbon storage, and reduce greenhouse gas emissions by as much as 88%.\n\nThese findings are supported by a six-year field study conducted from 2016 to 2022 in China’s North Plain, which compared traditional wheat–maize farming systems with diversified rotations.",
         benefits: [
-          "Increase crop harvests by up to 38%",
+          "Increase yields by up to 38%",
           "Raise farmer income by 20%",
-          "Store more carbon in the soil",
-          "Lower harmful gas emissions by up to 88%",
+          "Enhance soil carbon storage",
+          "Reduce greenhouse gas emissions by as much as 88%",
         ],
         evidenceTitle: "Scientific Evidence",
-        evidenceText:
-          "These results come from a 6-year study (2016–2022) in China's North Plain. It compared regular wheat–corn farming with crop rotation.",
-        sources: "Sources: pubmed.ncbi.nlm.nih.gov | nature.com | researchgate.net",
-        additionalInfo:
-          "Studies around the world using satellite and field data also show that rotations with beans work well in rainy weather. Farmers who choose good 'precrops' (previous crops) often get better harvests.",
-        button: "Got It! Let's Learn More",
+        sources: [
+          {
+            authors: "Sun, Y., Yang, X., Elsgaard, L., Du, T., Siddique, K.H.M., Kang, S., & Butterbach-Bahl, K.",
+            year: "2024",
+            title: "Diversified crop rotations improve soil microbial communities and functions in a six-year field experiment",
+            journal: "Journal of Environmental Management",
+            volume: "370",
+            article: "122604",
+            doi: "https://doi.org/10.1016/j.jenvman.2024.122604",
+          },
+          {
+            authors: "Yang, X., Xiong, J., Du, T., et al.",
+            year: "2024",
+            title: "Diversifying crop rotation increases food production, reduces net greenhouse gas emissions and improves soil health",
+            journal: "Nature Communications",
+            volume: "15",
+            article: "198",
+            doi: "https://doi.org/10.1038/s41467-023-44464-9",
+          },
+        ],
+        button: "Got It! Let's Continue",
       },
       whatItDoes: {
-        title: "What Crop Rotation Does",
-        subtitle: "Soil and Microbes",
+        title: "Soil Health and Microbial Activity",
         description:
-          "A 6-year field test showed that growing crops like sweet potato or beans before wheat or corn can:",
+          "A six-year field experiment (2016–2022) revealed that rotating crops such as legumes and sweet potatoes before cereals significantly increases beneficial soil microbes. These microbes enhance nutrient cycling, particularly nitrogen and carbon, and help suppress pests and diseases that commonly accumulate in monoculture systems.",
         soilBenefits: [
-          "Increase helpful microbes in the soil",
-          "Improve how nutrients like nitrogen and carbon move in the soil",
-          "Reduce pests and diseases that build up when the same crop is grown every year",
+          "Boosts beneficial microbial communities",
+          "Improves soil nutrient recycling",
+          "Reduces disease and pest buildup in long-term fields",
         ],
-        yieldsTitle: "Better Yields and Stronger Crops",
-        yieldsDescription: "A 2025 global satellite study showed that choosing the right crop before planting helps:",
-        yieldsBenefits: [
-          "Get better harvests, even with changing weather",
-          "Use the full benefits of beans during wet seasons",
-          "Make better planting choices using local weather data",
+        yieldsTitle: "Yields and Climate Resilience",
+        yieldsDescription:
+          "A global satellite study conducted in 2025 confirmed that farmers who select the right “precrop” (previous crop) can sustain yield even under changing weather conditions. Legume-based rotations were especially effective in wet seasons, while localized crop choices improved long-term soil structure and resilience.",
+        yieldsSources: [
+          {
+            authors: "Kluger, D. M., Di Tommaso, S., & Lobell, D. B.",
+            year: "2025",
+            title: "Precrop payoffs: Causal machine learning reveals large but variable yield benefits of crop rotation in major breadbaskets",
+            journal: "arXiv (Version 2)",
+            doi: "https://doi.org/10.48550/arXiv.2506.02384",
+          },
+          {
+            authors: "Fenz, S., Neubauer, T., Friedel, J. K., & Wohlmuth, M.-L.",
+            year: "2023",
+            title: "AI- and data-driven crop rotation planning",
+            journal: "Computers and Electronics in Agriculture",
+            volume: "212",
+            article: "108160",
+            doi: "https://doi.org/10.1016/j.compag.2023.108160",
+          },
+          {
+            authors: "Peltonen-Sainio, P., Jauhiainen, L., Honkavaara, E., Wittke, S., Karjalainen, M., & Puttonen, E.",
+            year: "2019",
+            title: "Pre-crop Values From Satellite Images for Various Previous and Subsequent Crop Combinations",
+            journal: "Frontiers in Plant Science",
+            volume: "10",
+            article: "462",
+            doi: "https://doi.org/10.3389/fpls.2019.00462",
+          },
         ],
         button: "Ready to Plan!",
       },
       howToPlan: {
-        title: "How to Make a Rotation Plan",
-        subtitle: "Group Crops by Type - tap on cards to learn more",
-        description: "Rotations work best when crops are grouped by what they take or give to the soil:",
-        tipTitle: "Simple Tip from Gardeners:",
-        tipText: '"Leaf comes after legumes… fruits after leaves… roots after fruits… then back to legumes."',
-        source: "Source: li01.tci-thaijo.org",
+        title: "Design Your Rotation Plan",
+        subtitle: "Follow Crop Group Rules",
+        description:
+          "Effective crop rotation relies on grouping crops based on how they interact with and affect soil nutrients. The table below illustrates common crop groups and their soil roles:",
+        tipTitle: "Traditional planting advice follows the sequence:",
+        tipText: "“Leaf follows legumes, fruits follow leaves, roots follow fruits, then return to legumes.”",
+        scientificSupport:
+          "Rusdiansyah, A., Malano, S. N., Isnaini, F., & Dewi, R. S. (2023). Optimization model of crop planning considering crop rotation with adjacency plots and nutrient cycling. Agriculture and Natural Resources, 57(4), 569–578. https://li01.tci-thaijo.org/index.php/anres/article/view/260446",
         button: "Let's Plan Seasons!",
       },
       planSeasons: {
-        title: "Plan for Many Seasons",
-        subtitle: "Make a crop calendar to plan what to plant each year",
-        tableTitle: "4-Year Crop Rotation Example",
-        year: "Year",
-        plotA: "Plot A",
-        plotB: "Plot B",
-        plotC: "Plot C",
-        plotD: "Plot D",
-        benefitsTitle: "This rotation helps:",
-        benefits: [
-          "Keep the soil healthy",
-          "Balance how much each crop uses from the soil",
-          "Lower pest and disease problems",
+        title: "Plan Over Multiple Seasons",
+        subtitle: "A multi-year rotation plan allows farmers to balance nutrient use, reduce pest cycles, and improve long-term soil health. The example below outlines a four-year rotation plan.",
+        rows: [
+          { year: "Year 1", crop: "Legumes (Mungbean, Peanut)", purpose: "Add nitrogen to soil" },
+          { year: "Year 2", crop: "Leafy Greens (Kangkong, Lettuce)", purpose: "Use available nitrogen and grow fast" },
+          { year: "Year 3", crop: "Fruiting Crops (Tomato, Squash)", purpose: "Require nutrient-rich soil for high yield" },
+          { year: "Year 4", crop: "Root Crops (Cassava, Carrot) + Fallow Period", purpose: "Use deeper nutrients and loosen soil" },
         ],
         button: "Perfect! Let's Monitor",
       },
       checkAndChange: {
-        title: "Check and Change as Needed",
-        subtitle: "Stay flexible:",
-        aspects: [
-          { title: "Watch Crops", description: "Watch which crops grow better after others" },
-          { title: "Test Soil", description: "Test your soil once a year for nitrogen, phosphorus, and potassium" },
-          { title: "Rainy Years", description: "In rainy years, grow more beans or legumes" },
-          { title: "Fix Problems", description: "If you see the same pest or soil problem often, change your plan" },
+        title: "Monitor, Adjust, and Measure",
+        subtitle: "Successful crop rotation requires regular monitoring and adjustment. Farmers should document performance after each season and evaluate soil health indicators.",
+        practices: [
+          "Track crop yields after each rotation cycle.",
+          "Conduct annual soil tests to assess nitrogen, phosphorus, and potassium (N-P-K) levels.",
+          "Adjust crop choices based on rainfall patterns and seasonal changes.",
+          "Identify recurring pest or nutrient issues and modify the rotation sequence accordingly.",
         ],
         button: "Great! Show Me First Steps",
       },
       firstSteps: {
-        title: "Easy First Steps for Beginners",
-        subtitle: "Follow these simple steps to start your crop rotation journey",
+        title: "Beginner’s Action Steps",
+        subtitle: "Follow these simple steps to start:",
         steps: [
-          {
-            title: "Divide your land into 3 to 5 plots",
-            description: "Start with manageable sections for easier rotation planning",
-          },
-          {
-            title: "Group your crops using the table above",
-            description: "Categorize your planned crops by their nutrient requirements",
-          },
-          {
-            title: "Make a 3- to 4-year rotation plan",
-            description: "Plan ahead to prevent soil nutrient depletion",
-          },
-          {
-            title: "Add fallow or cover crops in between",
-            description: "Let soil rest and regenerate between main crops",
-          },
-          {
-            title: "Write down what works each season",
-            description: "Track what works best in your specific conditions",
-          },
-          {
-            title: "Use mobile apps or ask for expert help if needed",
-            description: "Don't hesitate to seek help when you need it",
-          },
+          { title: "Group crops using the crop group table.", description: "" },
+          { title: "Create a 3- to 4-year rotation schedule suited to your available land.", description: "" },
+          { title: "Include fallow or cover crops between major rotations.", description: "" },
+          { title: "Record crop performance and soil test results each season.", description: "" },
+          { title: "When possible, validate your plan through laboratory analysis for soil health verification.", description: "" },
         ],
         button: "I'm Ready to Start!",
       },
@@ -182,8 +194,7 @@ const TRANSLATIONS = {
       examples: "Examples:",
       benefits: "Benefits:",
       completionTitle: "Guide Complete!",
-      completionText:
-        "You've mastered the fundamentals of crop rotation planning. Your crops and soil will thank you for this knowledge!",
+      completionText: "You've mastered the fundamentals of crop rotation planning. Your crops and soil will thank you for this knowledge!",
       completionButton: "Amazing!",
     },
   },
@@ -192,184 +203,170 @@ const TRANSLATIONS = {
     progressTitle: "Inyong Progreso",
     complete: "Tapos na",
     nextUp: "Susunod:",
-    tapToContinue: "Pindutin para magpatuloy →",
+    tapToContinue: "Pindutin para magpatuloy",
     steps: [
-      { title: "Bakit Mahalaga ang Pag-ikot ng Pananim", icon: "sprout" },
-      { title: "Ano ang Ginagawa ng Pag-ikot ng Pananim", icon: "rotate-3d-variant" },
-      { title: "Paano Gumawa ng Plano sa Pag-ikot", icon: "clipboard-text-outline" },
-      { title: "Pagpaplano para sa Maraming Panahon", icon: "calendar" },
-      { title: "Suriin at Baguhin Kung Kailangan", icon: "chart-line" },
-      { title: "Mga Hakbang para sa mga Nagsisimula", icon: "checkbox-marked-circle-outline" },
+      { title: "Unawain Kung Bakit Mahalaga ang Pag-ikot ng Pananim", icon: "sprout" },
+      { title: "Kalusugan ng Lupa at Microbial Activity", icon: "leaf" },
+      { title: "Disenyo ng Iyong Rotation Plan", icon: "clipboard-text-outline" },
+      { title: "Pagpaplano sa Maramihang Panahon", icon: "calendar" },
+      { title: "Pagsubaybay, Pag-aayos, at Pagsusukat", icon: "chart-line" },
+      { title: "Mga Hakbang Para sa mga Baguhan", icon: "checkbox-marked-circle-outline" },
     ],
     cropGroups: {
       legumes: {
-        name: "Mga Legumes",
+        name: "Legumes",
         role: "Nagdadagdag ng nitrogen sa lupa",
-        examples: ["Gisantes", "Sitaw", "Mani"],
-        description:
-          "Ang mga pananim na ito ay kumukuha ng nitrogen mula sa hangin at inilalagay sa lupa, natural na nagpapataba sa inyong hardin para sa susunod na pananim.",
-        benefits: [
-          "Nagdadagdag ng nitrogen sa lupa",
-          "Pinapabuti ang istraktura ng lupa",
-          "Mahusay sa maulan na panahon",
-        ],
+        examples: ["Kadyos", "Patani", "Mani"],
+        description: "Ang mga pananim na ito ay kumukuha ng nitrogen mula sa hangin at inilalagay sa lupa, natural na nagpapataba para sa susunod.",
+        benefits: ["Nagdadagdag ng nitrogen sa lupa", "Pinapabutiuti ang istraktura ng lupa", "Mahusay sa tag-ulan"],
       },
       leafy: {
-        name: "Mga Dahong Gulay",
-        role: "Gumagamit ng maraming nitrogen",
-        examples: ["Repolyo", "Lettuce", "Kangkong"],
-        description:
-          "Mabilis na lumalaking pananim na umuubos ng nitrogen-rich na sustansya sa lupa na ibinigay ng mga legumes.",
+        name: "Leafy Greens",
+        role: "Malakas gumamit ng nitrogen",
+        examples: ["Kangkong", "Malunggay"],
+        description: "Mabilis lumaki at gumagamit ng nitrogen na naipon mula sa legumes.",
         benefits: ["Mabilis na ani", "Mataas na nutritional value", "Epektibong gumagamit ng nitrogen"],
       },
       fruiting: {
-        name: "Mga Pananim na Nagbubunga",
-        role: "Nangangailangan ng phosphorus at potassium",
-        examples: ["Kamatis", "Sili", "Talong"],
-        description:
-          "Mga pananim na maraming kailangan na sustansya, lalo na ang phosphorus at potassium para sa pagbubunga.",
+        name: "Fruiting Crops",
+        role: "Nangangailangan ng mayamang sustansya",
+        examples: ["Kamatis", "Kalabasa"],
+        description: "Nangangailangan ng phosphorus at potassium para sa mas mataas na ani.",
         benefits: ["Mataas na ani", "Mahabang panahon ng pag-ani", "Mahalaga sa merkado"],
       },
       root: {
-        name: "Mga Ugat na Pananim",
-        role: "Gumagamit ng ilang sustansya",
-        examples: ["Sibuyas", "Karot", "Labanos"],
-        description:
-          "Ang mga pananim na ito ay gumagamit ng katamtamang sustansya at tumutulong na sirain ang matigas na lupa gamit ang kanilang ugat.",
-        benefits: [
-          "Sinisira ang matigas na lupa",
-          "Epektibong gumagamit ng sustansya",
-          "Matagal na nakakaimbak pagkatapos ng ani",
-        ],
+        name: "Root Crops",
+        role: "Ginagamit ang sustansyang nasa ilalim at lumuluwag ang lupa",
+        examples: ["Kamote", "Kamoteng Kahoy", "Karot"],
+        description: "Gumagamit ng katamtamang sustansya at tumutulong lumuwag ang lupa.",
+        benefits: ["Lumuluwag ang matigas na lupa", "Epektibong gumagamit ng sustansya", "Matagal na nakakaimbak"],
       },
       cover: {
-        name: "Cover/Fallow",
-        role: "Nagpapahinga sa lupa at nagdadagdag ng sustansya",
-        examples: ["Rye", "Mungbean", "Wala"],
-        description:
-          "Mga cover crops o fallow periods na nagpapahayag sa lupa na magpahinga at natural na mag-regenerate ng sustansya.",
+        name: "Cover Crops / Fallow",
+        role: "Nagpapahinga at nagbabalik ng sustansya sa lupa",
+        examples: ["Monggo", "Trigo", "o wala"],
+        description: "Nagpapahinga sa lupa at natural na nagre-regenerate ng sustansya.",
         benefits: ["Nagpapahinga sa lupa", "Nagdadagdag ng organic matter", "Pumipigil sa soil erosion"],
       },
     },
     stepContent: {
       whyImportant: {
-        title: "Bakit Mahalaga ang Pag-ikot ng Pananim",
-        subtitle: "Bakit Palitan ang mga Pananim Bawat Panahon?",
+        title: "Unawain Kung Bakit Mahalaga ang Pag-ikot ng Pananim",
+        subtitle: "Bakit kailangang mag-ikot ng pananim?",
         description:
-          "Ang mga matagalang pagsubok ay nagpapakita na kahit simpleng pagbabago ng pananim—tulad ng pagtatanim ng kamote o sitaw bago ang trigo o mais—ay maaaring magdulot ng malalaking benepisyo:",
+          "Ang crop rotation ay pangunahing gawain na nagpapahusay sa fertility ng lupa, nagpapataas ng ani, at nagtataguyod ng sustainable farming. Napatunayan ng pangmatagalang field trials na kahit simpleng pag-ikot—tulad ng pagtatanim ng kamote o legumes (hal. mani o soybean) bago ang trigo o mais—ay nagbibigay ng maraming benepisyo. Ipinapakita ng mga pag-aaral na ang crop rotation ay maaaring magpataas ng ani ng hanggang 38%, magpataas ng kita ng magsasaka ng 20%, mag-imbak ng mas maraming carbon sa lupa, at magpababa ng greenhouse gas emissions ng hanggang 88%.\n\nAng mga natuklasang ito ay sinusuportahan ng anim na taong field study (2016–2022) sa North Plain ng China, na nagkumpara ng tradisyunal na wheat–maize system sa diversified rotations.",
         benefits: [
-          "Taasan ang ani ng pananim hanggang 38%",
-          "Taasan ang kita ng magsasaka ng 20%",
+          "Magpataas ng ani ng hanggang 38%",
+          "Magpataas ng kita ng magsasaka ng 20%",
           "Mag-imbak ng mas maraming carbon sa lupa",
-          "Bawasan ang nakakapinsalang gas emissions hanggang 88%",
+          "Magpababa ng greenhouse gas emissions ng hanggang 88%",
         ],
-        evidenceTitle: "Siyentipikong Katunayan",
-        evidenceText:
-          "Ang mga resulta na ito ay nagmula sa 6-taong pag-aaral (2016–2022) sa North Plain ng China. Inihambing nito ang regular na wheat–corn farming sa crop rotation.",
-        sources: "Sources: pubmed.ncbi.nlm.nih.gov | nature.com | researchgate.net",
-        additionalInfo:
-          "Ang mga pag-aaral sa buong mundo gamit ang satellite at field data ay nagpapakita rin na ang mga rotation na may sitaw ay mahusay sa maulan na panahon. Ang mga magsasakang pumipili ng magagandang 'precrops' (nakaraang pananim) ay madalas na nakakakuha ng mas magagandang ani.",
-        button: "Nakuha Ko! Matuto Pa Tayo",
+        evidenceTitle: "Siyentipikong Katibayan",
+        sources: [
+          {
+            authors: "Sun, Y., Yang, X., Elsgaard, L., Du, T., Siddique, K.H.M., Kang, S., & Butterbach-Bahl, K.",
+            year: "2024",
+            title: "Diversified crop rotations improve soil microbial communities and functions in a six-year field experiment",
+            journal: "Journal of Environmental Management",
+            volume: "370",
+            article: "122604",
+            doi: "https://doi.org/10.1016/j.jenvman.2024.122604",
+          },
+          {
+            authors: "Yang, X., Xiong, J., Du, T., et al.",
+            year: "2024",
+            title: "Diversifying crop rotation increases food production, reduces net greenhouse gas emissions and improves soil health",
+            journal: "Nature Communications",
+            volume: "15",
+            article: "198",
+            doi: "https://doi.org/10.1038/s41467-023-44464-9",
+          },
+        ],
+        button: "Nakuha Ko! Magpatuloy Tayo",
       },
       whatItDoes: {
-        title: "Ano ang Ginagawa ng Pag-ikot ng Pananim",
-        subtitle: "Lupa at Microbes",
+        title: "Kalusugan ng Lupa at mga Mikrobyo",
         description:
-          "Ang 6-taong field test ay nagpakita na ang pagtatanim ng mga pananim tulad ng kamote o sitaw bago ang trigo o mais ay maaaring:",
+          "Sa anim na taong field experiment (2016–2022) napatunayan na ang pag-ikot ng mga pananim tulad ng legumes at kamote bago ang cereals ay nagpapataas ng kapaki-pakinabang na soil microbes. Ang mga mikrobyo ay nagpapahusay sa nutrient cycling, lalo na ng nitrogen at carbon, at tumutulong na supilin ang mga peste at sakit na karaniwang dumarami sa monoculture.",
         soilBenefits: [
-          "Dagdagan ang mga kapakipakinabang na microbes sa lupa",
-          "Mapabuti kung paano gumagalaw ang mga sustansya tulad ng nitrogen at carbon sa lupa",
-          "Bawasan ang mga peste at sakit na naipon kapag ang parehong pananim ay itinatanim bawat taon",
+          "Pinapataas ang kapaki-pakinabang na microbial communities",
+          "Pinapabuti ang nutrient recycling",
+          "Binabawasan ang sakit at peste sa mahabang panahon",
         ],
-        yieldsTitle: "Mas Magagandang Ani at Mas Malakas na Pananim",
+        yieldsTitle: "Ani at Climate Resilience",
         yieldsDescription:
-          "Ang 2025 global satellite study ay nagpakita na ang pagpili ng tamang pananim bago magtanim ay nakakatulong na:",
-        yieldsBenefits: [
-          "Makakuha ng mas magagandang ani, kahit na may pagbabago sa panahon",
-          "Gamitin ang buong benepisyo ng sitaw sa maulan na panahon",
-          "Gumawa ng mas magagandang desisyon sa pagtatanim gamit ang lokal na weather data",
+          "Isang global satellite study noong 2025 ang nagpatunay na ang mga magsasaka na pumipili ng tamang “precrop” ay nakakapagpanatili ng ani kahit sa pabago-bagong panahon. Epektibo ang legume-based rotations sa tag-ulan, habang ang lokal na pagpili ng pananim ay nagpapabuti sa long-term soil structure at resilience.",
+        yieldsSources: [
+          {
+            authors: "Kluger, D. M., Di Tommaso, S., & Lobell, D. B.",
+            year: "2025",
+            title: "Precrop payoffs: Causal machine learning reveals large but variable yield benefits of crop rotation in major breadbaskets",
+            journal: "arXiv (Version 2)",
+            doi: "https://doi.org/10.48550/arXiv.2506.02384",
+          },
+          {
+            authors: "Fenz, S., Neubauer, T., Friedel, J. K., & Wohlmuth, M.-L.",
+            year: "2023",
+            title: "AI- and data-driven crop rotation planning",
+            journal: "Computers and Electronics in Agriculture",
+            volume: "212",
+            article: "108160",
+            doi: "https://doi.org/10.1016/j.compag.2023.108160",
+          },
+          {
+            authors: "Peltonen-Sainio, P., Jauhiainen, L., Honkavaara, E., Wittke, S., Karjalainen, M., & Puttonen, E.",
+            year: "2019",
+            title: "Pre-crop Values From Satellite Images for Various Previous and Subsequent Crop Combinations",
+            journal: "Frontiers in Plant Science",
+            volume: "10",
+            article: "462",
+            doi: "https://doi.org/10.3389/fpls.2019.00462",
+          },
         ],
         button: "Handa na Magplano!",
       },
       howToPlan: {
-        title: "Paano Gumawa ng Plano sa Pag-ikot",
-        subtitle: "Pangkatin ang mga Pananim ayon sa Uri - pindutin ang mga card para matuto pa",
+        title: "Disenyo ng Iyong Rotation Plan",
+        subtitle: "Sundin ang Mga Patakaran sa Bawat Grupo ng Pananim",
         description:
-          "Ang mga rotation ay pinakamahusay kapag ang mga pananim ay pinapangkat ayon sa kung ano ang kinukuha o ibinibigay nila sa lupa:",
-        tipTitle: "Simpleng Tip mula sa mga Magsasaka:",
-        tipText:
-          '"Ang dahon ay sumusunod sa legumes… ang prutas pagkatapos ng dahon… ang ugat pagkatapos ng prutas… tapos balik sa legumes."',
-        source: "Source: li01.tci-thaijo.org",
+          "Ang epektibong crop rotation ay nakabatay sa pag-grupo ng mga pananim ayon sa kanilang interaksyon sa sustansya ng lupa. Ang talahanayan sa ibaba ay nagpapakita ng mga karaniwang grupo at ang kanilang papel sa lupa:",
+        tipTitle: "Tradisyunal na payo sa pagtatanim:",
+        tipText: "“Dahon kasunod ng legumes, bunga kasunod ng dahon, ugat kasunod ng bunga, tapos balik ulit sa legumes.”",
+        scientificSupport:
+          "Rusdiansyah, A., Malano, S. N., Isnaini, F., & Dewi, R. S. (2023). Optimization model of crop planning considering crop rotation with adjacency plots and nutrient cycling. Agriculture and Natural Resources, 57(4), 569–578. https://li01.tci-thaijo.org/index.php/anres/article/view/260446",
         button: "Magplano Tayo ng mga Panahon!",
       },
       planSeasons: {
-        title: "Pagpaplano para sa Maraming Panahon",
-        subtitle: "Gumawa ng kalendaryo ng pananim para magplano kung ano ang itatanim bawat taon",
-        tableTitle: "4-Taong Halimbawa ng Crop Rotation",
-        year: "Taon",
-        plotA: "Plot A",
-        plotB: "Plot B",
-        plotC: "Plot C",
-        plotD: "Plot D",
-        benefitsTitle: "Ang rotation na ito ay nakakatulong na:",
-        benefits: [
-          "Panatilihin ang kalusugan ng lupa",
-          "Balansehin kung gaano karami ang ginagamit ng bawat pananim mula sa lupa",
-          "Bawasan ang mga problema sa peste at sakit",
+        title: "Pagpaplano sa Maramihang Panahon ng Pagtatanim",
+        subtitle: "Ang multi-year rotation plan ay nagbibigay-daan sa pagbabalanse ng paggamit ng sustansya, pagbabawas ng pest cycles, at pagpapabuti ng long-term soil health. Narito ang halimbawa ng apat na taong rotation plan.",
+        rows: [
+          { year: "Taon 1", crop: "Legumes (Munggo, Mani)", purpose: "Dagdag nitrogen sa lupa" },
+          { year: "Taon 2", crop: "Leafy Greens (Kangkong, Lettuce)", purpose: "Gamitin ang naipong nitrogen at mabilis tumubo" },
+          { year: "Taon 3", crop: "Fruiting Crops (Kamatis, Kalabasa)", purpose: "Nangangailangan ng mayamang sustansya para sa mas mataas na ani" },
+          { year: "Taon 4", crop: "Root Crops (Kamoteng Kahoy, Karot) + Fallow Period", purpose: "Ginagamit ang sustansyang nasa ilalim at nakatutulong lumuwag ang lupa" },
         ],
         button: "Perpekto! Bantayan Natin",
       },
       checkAndChange: {
-        title: "Suriin at Baguhin Kung Kailangan",
-        subtitle: "Maging flexible:",
-        aspects: [
-          {
-            title: "Bantayan ang mga Pananim",
-            description: "Bantayan kung aling mga pananim ang mas lumalaki pagkatapos ng iba",
-          },
-          {
-            title: "Subukan ang Lupa",
-            description: "Subukan ang inyong lupa minsan sa isang taon para sa nitrogen, phosphorus, at potassium",
-          },
-          { title: "Maulan na Taon", description: "Sa maulan na taon, magtanim ng mas maraming sitaw o legumes" },
-          {
-            title: "Ayusin ang mga Problema",
-            description:
-              "Kung nakikita ninyo ang parehong peste o problema sa lupa nang madalas, baguhin ang inyong plano",
-          },
+        title: "Pagsubaybay, Pag-aayos, at Pagsusukat",
+        subtitle: "Ang matagumpay na crop rotation ay nangangailangan ng regular na monitoring at adjustment. Dapat idokumento ng mga magsasaka ang performance pagkatapos ng bawat season at suriin ang soil health indicators.",
+        practices: [
+          "Subaybayan ang ani pagkatapos ng bawat rotation cycle.",
+          "Magsagawa ng taunang soil test para sa nitrogen, phosphorus, at potassium (N-P-K) levels.",
+          "Ayusin ang pagpili ng pananim batay sa pattern ng ulan at seasonal changes.",
+          "Tukuyin ang paulit-ulit na peste o nutrient issues at baguhin ang rotation sequence kung kinakailangan.",
         ],
         button: "Magaling! Ipakita ang Unang mga Hakbang",
       },
       firstSteps: {
-        title: "Madaling Unang Hakbang para sa mga Nagsisimula",
-        subtitle: "Sundin ang mga simpleng hakbang na ito para simulan ang inyong paglalakbay sa crop rotation",
+        title: "Mga Hakbang Para sa mga Baguhan",
+        subtitle: "Sundin ang mga simpleng hakbang na ito:",
         steps: [
-          {
-            title: "Hatiin ang inyong lupa sa 3 hanggang 5 plot",
-            description:
-              "Magsimula sa mga seksyong kaya ninyong pamahalaan para sa mas madaling pagpaplano ng rotation",
-          },
-          {
-            title: "Pangkatin ang inyong mga pananim gamit ang talahanayan sa itaas",
-            description:
-              "I-categorize ang inyong mga planong pananim ayon sa kanilang mga pangangailangan sa sustansya",
-          },
-          {
-            title: "Gumawa ng 3 hanggang 4 taong rotation plan",
-            description: "Magplano nang maaga para maiwasan ang pagkakaubos ng sustansya sa lupa",
-          },
-          {
-            title: "Magdagdag ng fallow o cover crops sa pagitan",
-            description: "Hayaang magpahinga at mag-regenerate ang lupa sa pagitan ng mga pangunahing pananim",
-          },
-          {
-            title: "Isulat kung ano ang gumagana bawat panahon",
-            description: "Bantayan kung ano ang pinakamahusay sa inyong tiyak na kondisyon",
-          },
-          {
-            title: "Gumamit ng mobile apps o humingi ng tulong sa eksperto kung kailangan",
-            description: "Huwag mag-atubiling humingi ng tulong kapag kailangan ninyo",
-          },
+          { title: "Igrupo ang mga pananim gamit ang crop group table.", description: "" },
+          { title: "Gumawa ng 3- hanggang 4-taong rotation schedule na angkop sa iyong lupa.", description: "" },
+          { title: "Isama ang fallow o cover crops sa pagitan ng major rotations.", description: "" },
+          { title: "Itala ang performance ng pananim at resulta ng soil test sa bawat season.", description: "" },
+          { title: "Kapag maaari, i-validate ang plano sa pamamagitan ng laboratory soil analysis.", description: "" },
         ],
         button: "Handa na Akong Magsimula!",
       },
@@ -378,30 +375,20 @@ const TRANSLATIONS = {
       examples: "Mga Halimbawa:",
       benefits: "Mga Benepisyo:",
       completionTitle: "Tapos na ang Gabay!",
-      completionText:
-        "Natutunan ninyo na ang mga pangunahing kaalaman sa pagpaplano ng crop rotation. Magpapasalamat sa inyo ang inyong mga pananim at lupa dahil sa kaalamang ito!",
+      completionText: "Natutunan ninyo na ang mga pangunahing kaalaman sa pagpaplano ng crop rotation. Magpapasalamat sa inyo ang inyong mga pananim at lupa dahil sa kaalamang ito!",
       completionButton: "Kahanga-hanga!",
     },
   },
 }
 
-// Updated Data constants with MaterialCommunityIcons
 const CROP_GROUPS = {
   legumes: { color: "#16A34A", bgColor: "#DCFCE7", icon: "sprout" },
   leafy: { color: "#059669", bgColor: "#A7F3D0", icon: "leaf" },
-  fruiting: { color: "#DC2626", bgColor: "#FEE2E2", icon: "chili-mild" },
+  fruiting: { color: "#DC2626", bgColor: "#FEE2E2", icon: "fruit-cherries" },
   root: { color: "#EA580C", bgColor: "#FED7AA", icon: "carrot" },
   cover: { color: "#7C3AED", bgColor: "#EDE9FE", icon: "barley" },
 }
 
-const ROTATION_PLAN = [
-  { year: 1, plots: ["legumes", "leafy", "fruiting", "root"] },
-  { year: 2, plots: ["leafy", "fruiting", "root", "legumes"] },
-  { year: 3, plots: ["fruiting", "root", "legumes", "leafy"] },
-  { year: 4, plots: ["root", "legumes", "leafy", "fruiting"] },
-]
-
-// Language Toggle Component
 const LanguageToggle = ({ currentLanguage, onLanguageChange }) => (
   <View style={styles.languageToggle}>
     <TouchableOpacity
@@ -419,7 +406,6 @@ const LanguageToggle = ({ currentLanguage, onLanguageChange }) => (
   </View>
 )
 
-// Reusable Components
 const ProgressBar = ({ progress, completedSteps, totalSteps, t }) => (
   <View style={styles.progressContainer}>
     <View style={styles.progressHeader}>
@@ -467,7 +453,6 @@ const StepNavigation = ({ steps, currentStep, completedSteps, onStepPress }) => 
   </View>
 )
 
-// Interactive Crop Group Card (with modal for How to Plan step only)
 const CropGroupCard = ({ groupKey, group, onPress, t, interactive = false }) => (
   <TouchableOpacity
     style={[styles.cropGroupCard, { backgroundColor: group.bgColor }]}
@@ -496,7 +481,6 @@ const CompleteButton = ({ onPress, children, isLoading = false }) => (
   </TouchableOpacity>
 )
 
-// Main Component
 export default function EnhancedCropGuide() {
   const navigation = useNavigation()
   const [currentStep, setCurrentStep] = useState(0)
@@ -541,6 +525,23 @@ export default function EnhancedCropGuide() {
     setShowCropModal(true)
   }
 
+  const renderReference = (sources) => (
+    <View style={styles.referenceContainer}>
+      <Text style={styles.referenceTitle}>Sources:</Text>
+      {sources.map((src, i) => (
+        <View key={i} style={{ marginBottom: 12 }}>
+          <Text style={styles.referenceText}>
+            {src.authors} ({src.year}). {src.title}. {src.journal}
+            {src.volume ? `, ${src.volume}` : ""}{src.article ? `, ${src.article}` : ""}.
+          </Text>
+          <TouchableOpacity onPress={() => Linking.openURL(src.doi)}>
+            <Text style={styles.doiLink}>DOI: {src.doi}</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+    </View>
+  )
+
   const renderWhyImportantStep = () => (
     <View style={styles.stepContainer}>
       <Text style={styles.stepTitle}>{t.stepContent.whyImportant.title}</Text>
@@ -548,19 +549,17 @@ export default function EnhancedCropGuide() {
       <Text style={styles.description}>{t.stepContent.whyImportant.description}</Text>
 
       <View style={styles.benefitsCard}>
-        {t.stepContent.whyImportant.benefits.map((benefit, index) => (
-          <View key={index} style={styles.benefitItem}>
+        {t.stepContent.whyImportant.benefits.map((b, i) => (
+          <View key={i} style={styles.benefitItem}>
             <MaterialCommunityIcons name="check-circle" size={18} color="#16A34A" />
-            <Text style={styles.benefitText}>{benefit}</Text>
+            <Text style={styles.benefitText}>{b}</Text>
           </View>
         ))}
       </View>
 
       <View style={styles.evidenceCard}>
         <Text style={styles.evidenceTitle}>{t.stepContent.whyImportant.evidenceTitle}</Text>
-        <Text style={styles.evidenceText}>{t.stepContent.whyImportant.evidenceText}</Text>
-        <Text style={styles.sources}>{t.stepContent.whyImportant.sources}</Text>
-        <Text style={styles.additionalInfo}>{t.stepContent.whyImportant.additionalInfo}</Text>
+        {renderReference(t.stepContent.whyImportant.sources)}
       </View>
 
       <CompleteButton onPress={() => handleStepComplete(0)} isLoading={isNavigating}>
@@ -572,14 +571,13 @@ export default function EnhancedCropGuide() {
   const renderWhatItDoesStep = () => (
     <View style={styles.stepContainer}>
       <Text style={styles.stepTitle}>{t.stepContent.whatItDoes.title}</Text>
-      <Text style={styles.stepSubtitle}>{t.stepContent.whatItDoes.subtitle}</Text>
       <Text style={styles.description}>{t.stepContent.whatItDoes.description}</Text>
 
       <View style={styles.benefitsCard}>
-        {t.stepContent.whatItDoes.soilBenefits.map((benefit, index) => (
-          <View key={index} style={styles.benefitItem}>
+        {t.stepContent.whatItDoes.soilBenefits.map((b, i) => (
+          <View key={i} style={styles.benefitItem}>
             <MaterialCommunityIcons name="check-circle" size={18} color="#16A34A" />
-            <Text style={styles.benefitText}>{benefit}</Text>
+            <Text style={styles.benefitText}>{b}</Text>
           </View>
         ))}
       </View>
@@ -587,13 +585,8 @@ export default function EnhancedCropGuide() {
       <Text style={styles.sectionTitle}>{t.stepContent.whatItDoes.yieldsTitle}</Text>
       <Text style={styles.description}>{t.stepContent.whatItDoes.yieldsDescription}</Text>
 
-      <View style={styles.benefitsCard}>
-        {t.stepContent.whatItDoes.yieldsBenefits.map((benefit, index) => (
-          <View key={index} style={styles.benefitItem}>
-            <MaterialCommunityIcons name="check-circle" size={18} color="#0891B2" />
-            <Text style={styles.benefitText}>{benefit}</Text>
-          </View>
-        ))}
+      <View style={styles.evidenceCard}>
+        {renderReference(t.stepContent.whatItDoes.yieldsSources)}
       </View>
 
       <CompleteButton onPress={() => handleStepComplete(1)} isLoading={isNavigating}>
@@ -626,7 +619,7 @@ export default function EnhancedCropGuide() {
         <View style={styles.tipContent}>
           <Text style={styles.tipTitle}>{t.stepContent.howToPlan.tipTitle}</Text>
           <Text style={styles.tipText}>{t.stepContent.howToPlan.tipText}</Text>
-          <Text style={styles.tipSource}>{t.stepContent.howToPlan.source}</Text>
+          <Text style={styles.scientificSupport}>{t.stepContent.howToPlan.scientificSupport}</Text>
         </View>
       </View>
 
@@ -641,43 +634,18 @@ export default function EnhancedCropGuide() {
       <Text style={styles.stepTitle}>{t.stepContent.planSeasons.title}</Text>
       <Text style={styles.stepSubtitle}>{t.stepContent.planSeasons.subtitle}</Text>
 
-      <Text style={styles.tableTitle}>{t.stepContent.planSeasons.tableTitle}</Text>
-
       <View style={styles.rotationTable}>
         <View style={styles.rotationHeader}>
-          <Text style={styles.rotationHeaderText}>{t.stepContent.planSeasons.year}</Text>
-          <Text style={styles.rotationHeaderText}>{t.stepContent.planSeasons.plotA}</Text>
-          <Text style={styles.rotationHeaderText}>{t.stepContent.planSeasons.plotB}</Text>
-          <Text style={styles.rotationHeaderText}>{t.stepContent.planSeasons.plotC}</Text>
-          <Text style={styles.rotationHeaderText}>{t.stepContent.planSeasons.plotD}</Text>
+          <Text style={styles.rotationHeaderYear}>Year</Text>
+          <Text style={styles.rotationHeaderText}>Suggested Crops</Text>
+          <Text style={styles.rotationHeaderText}>Main Benefit</Text>
         </View>
-        {ROTATION_PLAN.map((year) => (
-          <View key={year.year} style={styles.rotationRow}>
-            <View style={styles.yearCell}>
-              <Text style={styles.yearText}>
-                {t.stepContent.planSeasons.year} {year.year}
-              </Text>
-            </View>
-            {year.plots.map((cropType, plotIndex) => {
-              const group = CROP_GROUPS[cropType]
-              const groupTranslation = t.cropGroups[cropType]
-              return (
-                <View key={plotIndex} style={[styles.plotCell, { backgroundColor: group.bgColor }]}>
-                  <MaterialCommunityIcons name={group.icon} size={18} color="#374151" style={{ marginBottom: 4 }} />
-                  <Text style={styles.plotName}>{groupTranslation.name}</Text>
-                </View>
-              )
-            })}
-          </View>
-        ))}
-      </View>
 
-      <View style={styles.benefitsSection}>
-        <Text style={styles.sectionTitle}>{t.stepContent.planSeasons.benefitsTitle}</Text>
-        {t.stepContent.planSeasons.benefits.map((benefit, index) => (
-          <View key={index} style={styles.benefitItem}>
-            <MaterialCommunityIcons name="check-circle" size={18} color="#16A34A" />
-            <Text style={styles.benefitText}>{benefit}</Text>
+        {t.stepContent.planSeasons.rows.map((row, i) => (
+          <View key={i} style={styles.rotationRow}>
+            <View style={styles.yearCell}><Text style={styles.yearText}>{row.year}</Text></View>
+            <View style={styles.plotCell}><Text style={styles.plotName}>{row.crop}</Text></View>
+            <View style={styles.purposeCell}><Text style={styles.purposeText}>{row.purpose}</Text></View>
           </View>
         ))}
       </View>
@@ -694,18 +662,17 @@ export default function EnhancedCropGuide() {
       <Text style={styles.stepSubtitle}>{t.stepContent.checkAndChange.subtitle}</Text>
 
       <View style={styles.monitoringGrid}>
-        {t.stepContent.checkAndChange.aspects.map((aspect, index) => (
-          <View key={index} style={styles.monitoringItem}>
+        {t.stepContent.checkAndChange.practices.map((p, i) => (
+          <View key={i} style={styles.monitoringItem}>
             <View style={styles.monitoringIconContainer}>
               <MaterialCommunityIcons
-                name={["eye-outline", "flask-outline", "weather-rainy", "alert-outline"][index]}
+                name={["eye-outline", "flask-outline", "weather-rainy", "alert-outline"][i]}
                 size={20}
                 color="#16A34A"
               />
             </View>
             <View style={styles.monitoringItemContent}>
-              <Text style={styles.monitoringItemTitle}>{aspect.title}</Text>
-              <Text style={styles.monitoringItemDescription}>{aspect.description}</Text>
+              <Text style={styles.monitoringItemTitle}>{p}</Text>
             </View>
           </View>
         ))}
@@ -723,14 +690,13 @@ export default function EnhancedCropGuide() {
       <Text style={styles.stepSubtitle}>{t.stepContent.firstSteps.subtitle}</Text>
 
       <View style={styles.actionStepsContainer}>
-        {t.stepContent.firstSteps.steps.map((step, index) => (
-          <View key={index} style={styles.actionStepCard}>
+        {t.stepContent.firstSteps.steps.map((s, i) => (
+          <View key={i} style={styles.actionStepCard}>
             <View style={styles.stepNumberBadge}>
-              <Text style={styles.stepNumber}>{index + 1}</Text>
+              <Text style={styles.stepNumber}>{i + 1}</Text>
             </View>
             <View style={styles.actionStepContent}>
-              <Text style={styles.actionStepTitle}>{step.title}</Text>
-              <Text style={styles.actionStepDescription}>{step.description}</Text>
+              <Text style={styles.actionStepTitle}>{s.title}</Text>
             </View>
           </View>
         ))}
@@ -770,22 +736,11 @@ export default function EnhancedCropGuide() {
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <ProgressBar progress={progress} completedSteps={completedSteps.length} totalSteps={t.steps.length} t={t} />
-        <StepNavigation
-          steps={t.steps}
-          currentStep={currentStep}
-          completedSteps={completedSteps}
-          onStepPress={setCurrentStep}
-        />
+        <StepNavigation steps={t.steps} currentStep={currentStep} completedSteps={completedSteps} onStepPress={setCurrentStep} />
         {renderStepContent()}
       </ScrollView>
 
-      {/* Crop Group Modal (only for How to Plan step) */}
-      <Modal
-        visible={showCropModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowCropModal(false)}
-      >
+      <Modal visible={showCropModal} animationType="slide" transparent onRequestClose={() => setShowCropModal(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             {selectedCropGroup && (
@@ -806,10 +761,10 @@ export default function EnhancedCropGuide() {
                 <Text style={styles.modalSectionTitle}>{t.modal.examples}</Text>
                 <Text style={styles.modalExamples}>{selectedCropGroup.examples.join(", ")}</Text>
                 <Text style={styles.modalSectionTitle}>{t.modal.benefits}</Text>
-                {selectedCropGroup.benefits.map((benefit, index) => (
-                  <View key={index} style={styles.modalBenefitItem}>
+                {selectedCropGroup.benefits.map((b, i) => (
+                  <View key={i} style={styles.modalBenefitItem}>
                     <MaterialCommunityIcons name="check-circle" size={16} color="#16A34A" />
-                    <Text style={styles.modalBenefitText}>{benefit}</Text>
+                    <Text style={styles.modalBenefitText}>{b}</Text>
                   </View>
                 ))}
               </>
@@ -818,13 +773,7 @@ export default function EnhancedCropGuide() {
         </View>
       </Modal>
 
-      {/* Completion Modal */}
-      <Modal
-        visible={showCompletionModal}
-        animationType="fade"
-        transparent={true}
-        onRequestClose={() => setShowCompletionModal(false)}
-      >
+      <Modal visible={showCompletionModal} animationType="fade" transparent onRequestClose={() => setShowCompletionModal(false)}>
         <View style={styles.modalOverlay}>
           <View style={styles.completionModal}>
             <View style={styles.completionIconContainer}>
@@ -832,11 +781,7 @@ export default function EnhancedCropGuide() {
             </View>
             <Text style={styles.completionTitle}>{t.modal.completionTitle}</Text>
             <Text style={styles.completionText}>{t.modal.completionText}</Text>
-            <TouchableOpacity
-              style={styles.completionButton}
-              onPress={() => setShowCompletionModal(false)}
-              activeOpacity={0.8}
-            >
+            <TouchableOpacity style={styles.completionButton} onPress={() => setShowCompletionModal(false)}>
               <Text style={styles.completionButtonText}>{t.modal.completionButton}</Text>
               <MaterialCommunityIcons name="check" size={20} color="#fff" style={{ marginLeft: 8 }} />
             </TouchableOpacity>
@@ -848,35 +793,10 @@ export default function EnhancedCropGuide() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#E3FFCE",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 16,
-    backgroundColor: "#E3FFCE",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#4A6B3E",
-    flex: 1,
-    textAlign: "center",
-    marginHorizontal: 16,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#4A6B3E",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  container: { flex: 1, backgroundColor: "#E3FFCE" },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, backgroundColor: "#E3FFCE" },
+  headerTitle: { fontSize: 18, fontWeight: "700", color: "#4A6B3E", flex: 1, textAlign: "center", marginHorizontal: 16 },
+  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#4A6B3E", justifyContent: "center", alignItems: "center" },
   languageToggle: {
     flexDirection: "row",
     backgroundColor: "#fff",
@@ -901,561 +821,92 @@ const styles = StyleSheet.create({
     minWidth: 45,
     justifyContent: "center",
   },
-  activeLanguageButton: {
-    backgroundColor: "#4A6B3E",
-  },
-  languageButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#6B7280",
-    marginLeft: 2,
-  },
-  activeLanguageButtonText: {
-    color: "#fff",
-  },
-  scrollView: {
-    flex: 1,
-  },
-  progressContainer: {
-    margin: 16,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  progressHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  progressTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#16A34A",
-  },
-  progressBadge: {
-    backgroundColor: "#F3F4F6",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
-  progressBadgeText: {
-    fontSize: 12,
-    color: "#6B7280",
-    fontWeight: "600",
-  },
-  progressBar: {
-    height: 10,
-    backgroundColor: "#E5E7EB",
-    borderRadius: 5,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#16A34A",
-    borderRadius: 5,
-  },
-  stepNavigation: {
-    paddingHorizontal: 16,
-    marginBottom: 16,
-  },
-  stepTab: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginRight: 12,
-    borderRadius: 24,
-    backgroundColor: "#fff",
-    borderWidth: 2,
-    borderColor: "#E5E7EB",
-    minWidth: 140,
-  },
-  activeStepTab: {
-    backgroundColor: "#16A34A",
-    borderColor: "#16A34A",
-  },
-  completedStepTab: {
-    backgroundColor: "#DCFCE7",
-    borderColor: "#16A34A",
-  },
-  stepTabText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#6B7280",
-    textAlign: "center",
-  },
-  activeStepTabText: {
-    color: "#fff",
-  },
-  completedStepTabText: {
-    color: "#16A34A",
-  },
-  stepContainer: {
-    margin: 16,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  stepTitle: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: "#16A34A",
-    marginBottom: 8,
-  },
-  stepSubtitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#374151",
-    marginBottom: 16,
-  },
-  description: {
-    fontSize: 16,
-    color: "#6B7280",
-    lineHeight: 24,
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  tableTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  benefitsCard: {
-    backgroundColor: "#F0FDF4",
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#DCFCE7",
-  },
-  benefitItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  benefitText: {
-    fontSize: 15,
-    color: "#16A34A",
-    marginLeft: 12,
-    fontWeight: "500",
-    flex: 1,
-  },
-  evidenceCard: {
-    backgroundColor: "#EFF6FF",
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#DBEAFE",
-  },
-  evidenceTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1E40AF",
-    marginBottom: 12,
-  },
-  evidenceText: {
-    fontSize: 15,
-    color: "#1E40AF",
-    marginBottom: 12,
-    lineHeight: 22,
-  },
-  sources: {
-    fontSize: 13,
-    color: "#6B7280",
-    fontStyle: "italic",
-    marginBottom: 12,
-  },
-  additionalInfo: {
-    fontSize: 15,
-    color: "#1E40AF",
-    lineHeight: 22,
-  },
-  cropGroupsContainer: {
-    marginBottom: 24,
-  },
-  cropGroupCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  cropGroupInfo: {
-    flex: 1,
-  },
-  cropGroupName: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 8,
-  },
-  cropGroupBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    alignSelf: "flex-start",
-    marginBottom: 8,
-  },
-  cropGroupBadgeText: {
-    fontSize: 12,
-    color: "#fff",
-    fontWeight: "600",
-  },
-  cropGroupExamples: {
-    fontSize: 14,
-    color: "#6B7280",
-    lineHeight: 20,
-  },
-  tipCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    backgroundColor: "#FFFBEB",
-    padding: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#FDE68A",
-    marginBottom: 24,
-  },
-  tipContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  tipTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#D97706",
-    marginBottom: 8,
-  },
-  tipText: {
-    fontSize: 15,
-    color: "#D97706",
-    lineHeight: 22,
-    fontStyle: "italic",
-    marginBottom: 8,
-  },
-  tipSource: {
-    fontSize: 13,
-    color: "#92400E",
-    fontStyle: "italic",
-  },
-  rotationTable: {
-    marginBottom: 24,
-  },
-  rotationHeader: {
-    flexDirection: "row",
-    backgroundColor: "#F9FAFB",
-    paddingVertical: 12,
-    borderRadius: 8,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  rotationHeaderText: {
-    flex: 1,
-    textAlign: "center",
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#374151",
-  },
-  rotationRow: {
-    flexDirection: "row",
-    marginBottom: 12,
-  },
-  yearCell: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-    padding: 16,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  yearText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#374151",
-  },
-  plotCell: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 8,
-    marginHorizontal: 2,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  plotName: {
-    fontSize: 11,
-    fontWeight: "600",
-    textAlign: "center",
-    color: "#374151",
-  },
-  benefitsSection: {
-    backgroundColor: "#F0FDF4",
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#DCFCE7",
-  },
-  monitoringGrid: {
-    marginBottom: 24,
-  },
-  monitoringItem: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 20,
-    backgroundColor: "#F9FAFB",
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  monitoringIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#DCFCE7",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 16,
-  },
-  monitoringItemContent: {
-    flex: 1,
-  },
-  monitoringItemTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 4,
-  },
-  monitoringItemDescription: {
-    fontSize: 14,
-    color: "#6B7280",
-    lineHeight: 20,
-  },
-  actionStepsContainer: {
-    marginBottom: 24,
-  },
-  actionStepCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 16,
-    backgroundColor: "#fff",
-  },
-  stepNumberBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#16A34A",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 16,
-  },
-  stepNumber: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#fff",
-  },
-  actionStepContent: {
-    flex: 1,
-  },
-  actionStepTitle: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 8,
-  },
-  actionStepDescription: {
-    fontSize: 15,
-    color: "#6B7280",
-    lineHeight: 22,
-  },
-  completeButton: {
-    backgroundColor: "#16A34A",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  completeButtonText: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#fff",
-    marginRight: 8,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  modalContent: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 24,
-    width: "100%",
-    maxHeight: "80%",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  modalTitleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#16A34A",
-  },
-  modalCloseButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F3F4F6",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalBadge: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 12,
-    alignSelf: "flex-start",
-    marginBottom: 20,
-  },
-  modalBadgeText: {
-    fontSize: 14,
-    color: "#fff",
-    fontWeight: "700",
-  },
-  modalDescription: {
-    fontSize: 15,
-    color: "#6B7280",
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  modalSectionTitle: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#374151",
-    marginBottom: 12,
-    marginTop: 8,
-  },
-  modalExamples: {
-    fontSize: 15,
-    color: "#6B7280",
-    marginBottom: 20,
-    lineHeight: 22,
-  },
-  modalBenefitItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  modalBenefitText: {
-    fontSize: 15,
-    color: "#374151",
-    marginLeft: 12,
-    flex: 1,
-    lineHeight: 22,
-  },
-  completionModal: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 32,
-    alignItems: "center",
-    width: "90%",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  completionIconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#DCFCE7",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  completionTitle: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: "#16A34A",
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  completionText: {
-    fontSize: 16,
-    color: "#16A34A",
-    textAlign: "center",
-    lineHeight: 24,
-    marginBottom: 24,
-  },
-  completionButton: {
-    backgroundColor: "#16A34A",
-    paddingHorizontal: 32,
-    paddingVertical: 16,
-    borderRadius: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  completionButtonText: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#fff",
-  },
+  activeLanguageButton: { backgroundColor: "#4A6B3E" },
+  languageButtonText: { fontSize: 12, fontWeight: "600", color: "#6B7280", marginLeft: 2 },
+  activeLanguageButtonText: { color: "#fff" },
+  scrollView: { flex: 1 },
+  progressContainer: { margin: 16, backgroundColor: "#fff", borderRadius: 12, padding: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 2 },
+  progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
+  progressTitle: { fontSize: 18, fontWeight: "700", color: "#16A34A" },
+  progressBadge: { backgroundColor: "#F3F4F6", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
+  progressBadgeText: { fontSize: 12, color: "#6B7280", fontWeight: "600" },
+  progressBar: { height: 10, backgroundColor: "#E5E7EB", borderRadius: 5, overflow: "hidden" },
+  progressFill: { height: "100%", backgroundColor: "#16A34A", borderRadius: 5 },
+  stepNavigation: { paddingHorizontal: 16, marginBottom: 16 },
+  stepTab: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, marginRight: 12, borderRadius: 24, backgroundColor: "#fff", borderWidth: 2, borderColor: "#E5E7EB", minWidth: 140 },
+  activeStepTab: { backgroundColor: "#16A34A", borderColor: "#16A34A" },
+  completedStepTab: { backgroundColor: "#DCFCE7", borderColor: "#16A34A" },
+  stepTabText: { fontSize: 11, fontWeight: "600", color: "#6B7280", textAlign: "center" },
+  activeStepTabText: { color: "#fff" },
+  completedStepTabText: { color: "#16A34A" },
+  stepContainer: { margin: 16, backgroundColor: "#fff", borderRadius: 12, padding: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 2 },
+  stepTitle: { fontSize: 24, fontWeight: "800", color: "#16A34A", marginBottom: 8 },
+  stepSubtitle: { fontSize: 18, fontWeight: "600", color: "#374151", marginBottom: 16 },
+  description: { fontSize: 16, color: "#6B7280", lineHeight: 24, marginBottom: 20 },
+  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#374151", marginBottom: 12, marginTop: 8 },
+  benefitsCard: { backgroundColor: "#F0FDF4", padding: 20, borderRadius: 12, marginBottom: 20, borderWidth: 1, borderColor: "#DCFCE7" },
+  benefitItem: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
+  benefitText: { fontSize: 15, color: "#16A34A", marginLeft: 12, fontWeight: "500", flex: 1 },
+  evidenceCard: { backgroundColor: "#EFF6FF", padding: 20, borderRadius: 12, marginBottom: 20, borderWidth: 1, borderColor: "#DBEAFE" },
+  evidenceTitle: { fontSize: 18, fontWeight: "700", color: "#1E40AF", marginBottom: 12 },
+  cropGroupsContainer: { marginBottom: 24 },
+  cropGroupCard: { flexDirection: "row", alignItems: "center", padding: 20, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: "#E5E7EB" },
+  cropGroupInfo: { flex: 1 },
+  cropGroupName: { fontSize: 18, fontWeight: "700", color: "#374151", marginBottom: 8 },
+  cropGroupBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, alignSelf: "flex-start", marginBottom: 8 },
+  cropGroupBadgeText: { fontSize: 12, color: "#fff", fontWeight: "600" },
+  cropGroupExamples: { fontSize: 14, color: "#6B7280", lineHeight: 20 },
+  tipCard: { flexDirection: "row", alignItems: "flex-start", backgroundColor: "#FFFBEB", padding: 20, borderRadius: 12, borderWidth: 1, borderColor: "#FDE68A", marginBottom: 24 },
+  tipContent: { flex: 1, marginLeft: 12 },
+  tipTitle: { fontSize: 16, fontWeight: "700", color: "#D97706", marginBottom: 8 },
+  tipText: { fontSize: 15, color: "#D97706", lineHeight: 22, fontStyle: "italic" },
+  scientificSupport: { fontSize: 13, color: "#6B7280", marginTop: 8, lineHeight: 20 },
+  rotationTable: { marginBottom: 24 },
+  rotationHeader: { flexDirection: "row", backgroundColor: "#F9FAFB", paddingVertical: 8, paddingHorizontal: 2, borderRadius: 8, marginBottom: 8, borderWidth: 1, borderColor: "#E5E7EB", alignItems: "center", justifyContent: "space-between" },
+  rotationHeaderText: { flex: 1, fontSize: 15, fontWeight: "700", color: "#374151", paddingHorizontal: 4, marginRight: 20 },
+  rotationHeaderYear: { flex: 1, textAlign: "center", fontSize: 15, fontWeight: "700", color: "#374151", paddingHorizontal: 10, paddingRight: 20 },
+  rotationRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "left", marginBottom: 8, paddingHorizontal: 8 },
+  yearCell: { flex: 1, backgroundColor: "#F9FAFB", padding: 12, borderRadius: 8, justifyContent: "center", alignItems: "center", marginRight: 8, borderWidth: 1, borderColor: "#E5E7EB" },
+  yearText: { fontSize: 14, fontWeight: "700", color: "#374151" },
+  plotCell: { flex: 1.5, backgroundColor: "#F0FDF4", padding: 12, borderRadius: 8, justifyContent: "center", alignItems: "center", marginRight: 8, borderWidth: 1, borderColor: "#BBF7D0" },
+  plotName: { fontSize: 13, fontWeight: "600", textAlign: "center", color: "#374151" },
+  purposeCell: { flex: 2.5, backgroundColor: "#FEF3C7", padding: 12, borderRadius: 8, justifyContent: "center", borderWidth: 1, borderColor: "#FDBA74" },
+  purposeText: { fontSize: 13, color: "#92400E", textAlign: "center" },
+  monitoringGrid: { marginBottom: 24 },
+  monitoringItem: { flexDirection: "row", alignItems: "flex-start", marginBottom: 20, backgroundColor: "#F9FAFB", padding: 16, borderRadius: 12, borderWidth: 1, borderColor: "#E5E7EB" },
+  monitoringIconContainer: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#DCFCE7", justifyContent: "center", alignItems: "center", marginRight: 16 },
+  monitoringItemContent: { flex: 1 },
+  monitoringItemTitle: { fontSize: 16, fontWeight: "700", color: "#374151", marginBottom: 4 },
+  monitoringItemDescription: { fontSize: 14, color: "#6B7280", lineHeight: 20 },
+  actionStepsContainer: { marginBottom: 24 },
+  actionStepCard: { flexDirection: "row", alignItems: "flex-start", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 12, padding: 20, marginBottom: 16, backgroundColor: "#fff" },
+  stepNumberBadge: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#16A34A", justifyContent: "center", alignItems: "center", marginRight: 16 },
+  stepNumber: { fontSize: 16, fontWeight: "700", color: "#fff" },
+  actionStepContent: { flex: 1 },
+  actionStepTitle: { fontSize: 17, fontWeight: "700", color: "#374151", marginBottom: 8 },
+  completeButton: { backgroundColor: "#16A34A", flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: 16, paddingHorizontal: 24, borderRadius: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 },
+  completeButtonText: { fontSize: 17, fontWeight: "700", color: "#fff", marginRight: 8 },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.6)", justifyContent: "center", alignItems: "center", padding: 20 },
+  modalContent: { backgroundColor: "#fff", borderRadius: 16, padding: 24, width: "100%", maxHeight: "80%", shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 8 },
+  modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 },
+  modalTitleContainer: { flexDirection: "row", alignItems: "center", flex: 1 },
+  modalTitle: { fontSize: 20, fontWeight: "700", color: "#16A34A" },
+  modalCloseButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#F3F4F6", justifyContent: "center", alignItems: "center" },
+  modalBadge: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, alignSelf: "flex-start", marginBottom: 20 },
+  modalBadgeText: { fontSize: 14, color: "#fff", fontWeight: "700" },
+  modalDescription: { fontSize: 15, color: "#6B7280", lineHeight: 22, marginBottom: 20 },
+  modalSectionTitle: { fontSize: 17, fontWeight: "700", color: "#374151", marginBottom: 12, marginTop: 8 },
+  modalExamples: { fontSize: 15, color: "#6B7280", marginBottom: 20, lineHeight: 22 },
+  modalBenefitItem: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
+  modalBenefitText: { fontSize: 15, color: "#374151", marginLeft: 12, flex: 1, lineHeight: 22 },
+  completionModal: { backgroundColor: "#fff", borderRadius: 16, padding: 32, alignItems: "center", width: "90%", shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 8 },
+  completionIconContainer: { width: 80, height: 80, borderRadius: 40, backgroundColor: "#DCFCE7", justifyContent: "center", alignItems: "center", marginBottom: 20 },
+  completionTitle: { fontSize: 26, fontWeight: "800", color: "#16A34A", marginBottom: 16, textAlign: "center" },
+  completionText: { fontSize: 16, color: "#16A34A", textAlign: "center", lineHeight: 24, marginBottom: 24 },
+  completionButton: { backgroundColor: "#16A34A", paddingHorizontal: 32, paddingVertical: 16, borderRadius: 12, flexDirection: "row", alignItems: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 },
+  completionButtonText: { fontSize: 17, fontWeight: "700", color: "#fff" },
+  referenceContainer: { marginTop: 16, padding: 16, backgroundColor: "#F0FDF4", borderRadius: 8, borderWidth: 1, borderColor: "#BBF7D0" },
+  referenceTitle: { fontSize: 15, fontWeight: "700", color: "#16A34A", marginBottom: 8 },
+  referenceText: { fontSize: 13, color: "#374151", lineHeight: 20, marginBottom: 8 },
+  doiLink: { fontSize: 13, color: "#1D4ED8", textDecorationLine: "underline" },
 })
